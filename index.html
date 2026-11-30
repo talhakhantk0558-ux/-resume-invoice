@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ProKit Studio — Free CV & Invoice Maker</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #111827;
+    --card2: #0b1220;
+    --line: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #10b981;
+    --gold: #f59e0b;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; padding-bottom: 36px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
+  }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .tab-btn {
+    padding: 10px; border-radius: 10px; border: 1px solid #334155;
+    background: #1e293b; color: #cbd5e1; font-weight: 800; font-size: 13px; cursor: pointer;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-color: #38bdf8;
+  }
+
+  label { display: block; font-size: 11px; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, textarea {
+    width: 100%; background: var(--card2); color: var(--text);
+    border: 1px solid #283548; border-radius: 9px; padding: 9px 10px; font-size: 13px;
+  }
+  button, .cta-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: none; border-radius: 10px; padding: 11px; font-size: 13px;
+    font-weight: 800; color: #fff; cursor: pointer; text-decoration: none; width: 100%;
+  }
+  .btn-print { background: linear-gradient(135deg, #10b981, #059669); margin-top: 10px; }
+  .btn-add { background: #1e293b; border: 1px solid #334155; margin-top: 8px; }
+  .btn-earn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16; }
+
+  /* Printable Sheet Preview */
+  .sheet {
+    background: #ffffff; color: #0f172a; border-radius: 10px;
+    padding: 18px; margin-top: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  }
+  .sheet h2 { margin: 0 0 4px; font-size: 20px; color: #0f172a; }
+  .sheet .sub { font-size: 12px; color: #475569; margin-bottom: 10px; }
+  .sheet .sec-title {
+    font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+    color: #0284c7; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; margin: 12px 0 6px;
+  }
+  .sheet p { margin: 0; font-size: 12.5px; line-height: 1.5; white-space: pre-line; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 6px 4px; text-align: left; }
+  th { background: #f1f5f9; font-weight: 800; }
+
+  .earn-box {
+    background: linear-gradient(135deg, rgba(245,158,11,0.14), rgba(16,185,129,0.12));
+    border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 12px; padding: 13px;
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .no-print { display: none !important; }
+    .sheet { box-shadow: none; margin: 0; padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card no-print">
+  <div class="row">
+    <div>
+      <div style="font-size:17px; font-weight:900;">ProKit Studio <span style="color:#38bdf8; font-size:11px;">FREE TOOL</span></div>
+      <div style="font-size:11px; color:#94a3b8;">1-Minute Free CV & Business Invoice PDF Generator</div>
+    </div>
+    <span style="font-size:11px; font-weight:800; color:#34d399; background:#064e3b; padding:4px 9px; border-radius:999px;">100% FREE</span>
+  </div>
+
+  <div class="tabs">
+    <button id="tResume" class="tab-btn active" onclick="switchTab('resume')">1. Free CV / Resume</button>
+    <button id="tInvoice" class="tab-btn" onclick="switchTab('invoice')">2. Free Bill / Invoice</button>
+  </div>
+</div>
+
+<!-- RESUME BUILDER -->
+<div id="secResume">
+  <div class="card no-print">
+    <div style="font-size:13px; font-weight:800; color:#38bdf8;">Enter Your Details (Live Preview Below)</div>
+    <div class="g2">
+      <div>
+        <label>Full Name</label>
+        <input type="text" id="rName" placeholder="e.g. Ali Khan" oninput="updateCV()" />
+      </div>
+      <div>
+        <label>Job Title / Role</label>
+        <input type="text" id="rRole" placeholder="e.g. Sales & Office Assistant" oninput="updateCV()" />
+      </div>
+    </div>
+    <div class="g2">
+      <div>
+        <label>Phone / WhatsApp</label>
+        <input type="text" id="rPhone" placeholder="e.g. 0300-1234567" oninput="updateCV()" />
+      </div>
+      <div>
+        <label>City / Email</label>
+        <input type="text" id="rCity" placeholder="e.g. Peshawar / ali@email.com" oninput="updateCV()" />
+      </div>
+    </div>
+    <label>About / Career Objective</label>
+    <textarea id="rBio" rows="2" placeholder="Hardworking and punctual professional..." oninput="updateCV()"></textarea>
+
+    <label>Education & Qualifications</label>
+    <textarea id="rEdu" rows="2" placeholder="FSc / Matric / Bachelor — Institute Name" oninput="updateCV()"></textarea>
+
+    <label>Skills & Experience</label>
+    <textarea id="rExp" rows="3" placeholder="• MS Office, Data Entry&#10;• Customer Handling & Sales" oninput="updateCV()"></textarea>
+
+    <button class="btn-print" onclick="window.print()">Download / Save CV as PDF</button>
+  </div>
+
+  <div class="sheet" id="cvPreview">
+    <h2 id="pName">Your Full Name</h2>
+    <div class="sub"><strong id="pRole">Your Target Role</strong> • <span id="pContact">Phone | City / Email</span></div>
+    <div class="sec-title">Profile Summary</div>
+    <p id="pBio">Dedicated and reliable professional seeking an opportunity to contribute skills and grow with the organization.</p>
+    <div class="sec-title">Education</div>
+    <p id="pEdu">Enter your degree, school/college, and passing year.</p>
+    <div class="sec-title">Skills & Experience</div>
+    <p id="pExp">• Communication & Teamwork&#10;• Computer & Internet Proficiency</p>
+  </div>
+</div>
+
+<!-- INVOICE BUILDER -->
+<div id="secInvoice" style="display:none;">
+  <div class="card no-print">
+    <div style="font-size:13px; font-weight:800; color:#38bdf8;">Create Instant Customer Bill / Invoice</div>
+    <div class="g2">
+      <div>
+        <label>Your Shop / Business Name</label>
+        <input type="text" id="iShop" placeholder="e.g. Talha Traders" oninput="updateInv()" />
+      </div>
+      <div>
+        <label>Customer Name</label>
+        <input type="text" id="iCust" placeholder="e.g. Bilal Ahmed" oninput="updateInv()" />
+      </div>
+    </div>
+    <div class="g2">
+      <div>
+        <label>Item / Service Name</label>
+        <input type="text" id="iItem" placeholder="e.g. Web Design / Product" />
+      </div>
+      <div>
+        <label>Price (Rs / $)</label>
+        <input type="number" id="iPrice" placeholder="e.g. 2500" />
+      </div>
+    </div>
+    <button class="btn-add" onclick="addInvItem()">+ Add Item to Bill</button>
+    <button class="btn-print" onclick="window.print()">Print / Save Invoice PDF</button>
+  </div>
+
+  <div class="sheet">
+    <div class="row">
+      <div>
+        <h2 id="pShop">Your Business Name</h2>
+        <div class="sub">Customer: <strong id="pCust">Walk-in Customer</strong></div>
+      </div>
+      <div style="text-align:right; font-size:12px; color:#475569;">
+        <strong>INVOICE</strong><br /><span id="pDate"></span>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Description</th><th style="text-align:right;">Amount</th></tr>
+      </thead>
+      <tbody id="invRows">
+        <tr><td>Sample Item</td><td style="text-align:right;">0</td></tr>
+      </tbody>
+    </table>
+    <div style="text-align:right; margin-top:10px; font-size:15px; font-weight:900;">
+      Total: <span id="invTotal">0</span>
+    </div>
+  </div>
+</div>
+
+<!-- CREATOR MONETIZATION / ORDER FUNNEL -->
+<div class="card no-print" style="margin-top:12px;">
+  <div class="earn-box">
+    <div style="font-size:13px; font-weight:900; color:#fde68a;">Need Custom Pro CV, Website, or Tech Help?</div>
+    <p style="margin:5px 0 9px; font-size:12px; color:#e2e8f0; line-height:1.45;">
+      Agar aapko VIP graphic CV, business website, ya software/IT help chahiye to neeche button par click karke seedha order dein!
+    </p>
+    <a class="cta-link btn-earn" href="https://wa.me/923258081113?text=Salam%20Talha%2C%20mujhe%20custom%20CV%20ya%20digital%20service%20chahiye" target="_blank" rel="noopener">
+      Order Custom Pro Service on WhatsApp
+    </a>
+  </div>
+</div>
+
+<script>
+  document.getElementById("pDate").textContent = new Date().toLocaleDateString();
+  const items = [];
+
+  function switchTab(tab) {
+    document.getElementById("secResume").style.display = tab === "resume" ? "block" : "none";
+    document.getElementById("secInvoice").style.display = tab === "invoice" ? "block" : "none";
+    document.getElementById("tResume").className = "tab-btn" + (tab === "resume" ? " active" : "");
+    document.getElementById("tInvoice").className = "tab-btn" + (tab === "invoice" ? " active" : "");
+  }
+
+  function updateCV() {
+    document.getElementById("pName").textContent = document.getElementById("rName").value.trim() || "Your Full Name";
+    document.getElementById("pRole").textContent = document.getElementById("rRole").value.trim() || "Your Target Role";
+    const ph = document.getElementById("rPhone").value.trim() || "Phone";
+    const ct = document.getElementById("rCity").value.trim() || "City / Email";
+    document.getElementById("pContact").textContent = ph + " | " + ct;
+    document.getElementById("pBio").textContent = document.getElementById("rBio").value.trim() || "Dedicated and reliable professional seeking an opportunity to contribute skills and grow with the organization.";
+    document.getElementById("pEdu").textContent = document.getElementById("rEdu").value.trim() || "Enter your degree, school/college, and passing year.";
+    document.getElementById("pExp").textContent = document.getElementById("rExp").value.trim() || "• Communication & Teamwork\n• Computer & Internet Proficiency";
+  }
+
+  function updateInv() {
+    document.getElementById("pShop").textContent = document.getElementById("iShop").value.trim() || "Your Business Name";
+    document.getElementById("pCust").textContent = document.getElementById("iCust").value.trim() || "Walk-in Customer";
+  }
+
+  function addInvItem() {
+    const name = document.getElementById("iItem").value.trim();
+    const price = parseFloat(document.getElementById("iPrice").value);
+    if (!name || Number.isNaN(price)) return;
+    items.push({ name, price });
+    document.getElementById("iItem").value = "";
+    document.getElementById("iPrice").value = "";
+    renderInv();
+  }
+
+  function renderInv() {
+    const tbody = document.getElementById("invRows");
+    tbody.innerHTML = "";
+    let total = 0;
+    items.forEach(it => {
+      total += it.price;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${it.name}</td><td style="text-align:right;">${it.price}</td>`;
+      tbody.appendChild(tr);
+    });
+    document.getElementById("invTotal").textContent = total;
+  }
+</script>
+</body>
+</html>
